@@ -6,6 +6,7 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 endif()
 
 option(USE_OPENCV_BACKEND "Use OpenCV backend" OFF)
+option(USE_LIBJPEG "Enable writing JPG dumps using libjpeg" ON)
 
 # find dependencies
 find_package(ament_cmake_auto REQUIRED)
@@ -21,6 +22,17 @@ if(USE_OPENCV_BACKEND)
   find_package(OpenCV REQUIRED core imgproc highgui)
   target_include_directories(${PROJECT_NAME} PRIVATE ${OpenCV_INCLUDE_DIRS})
   target_link_libraries(${PROJECT_NAME} ${OpenCV_LIBRARIES})
+endif()
+
+if(USE_LIBJPEG)
+  find_package(JPEG QUIET)
+  if(JPEG_FOUND)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE USE_LIBJPEG)
+    target_include_directories(${PROJECT_NAME} PRIVATE ${JPEG_INCLUDE_DIRS})
+    target_link_libraries(${PROJECT_NAME} ${JPEG_LIBRARIES})
+  else()
+    message(STATUS "libjpeg not found; JPG dumps disabled")
+  endif()
 endif()
 
 rclcpp_components_register_nodes(${PROJECT_NAME}
