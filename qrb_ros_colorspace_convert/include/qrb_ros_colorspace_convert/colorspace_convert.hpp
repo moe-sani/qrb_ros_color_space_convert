@@ -6,6 +6,8 @@
 
 #include <chrono>
 #include <memory>
+#include <string>
+
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/image.hpp>
@@ -29,6 +31,19 @@ private:
   void rgb8_to_nv12_callback(const qrb_ros::transport::type::Image & handler);
   void nv12_to_rgb8_callback(const qrb_ros::transport::type::Image & handler);
   bool convert_core(const qrb_ros::transport::type::Image & handler, const std::string & type);
+
+  // debug dump
+  bool dump_images_;
+  std::string dump_dir_;
+  int dump_every_n_;
+  int dump_max_;
+  uint64_t dump_seq_;
+  int dump_written_;
+  uint64_t rx_seq_;
+  bool maybe_dump_image(
+    const qrb_ros::transport::type::Image & msg, uint32_t aligned_width, uint32_t aligned_height,
+    size_t mapped_size, std::string * dumped_path);
+  static bool mkdir_p(const std::string & path);
 
   // test latency and fps
   rclcpp::TimerBase::SharedPtr fps_timer_;
